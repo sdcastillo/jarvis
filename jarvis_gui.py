@@ -427,7 +427,8 @@ async function api(path, options = {}) {
 
   if (!response.ok) {
     const detail = payload && payload.detail ? payload.detail : text;
-    throw new Error(`HTTP ${response.status}: ${detail}`);
+    const message = typeof detail === "string" ? detail : JSON.stringify(detail);
+    throw new Error(`HTTP ${response.status}: ${message}`);
   }
 
   return payload;
@@ -468,6 +469,7 @@ async function refreshHealth() {
 
 function renderPit(data) {
   const box = $("pitResult");
+  box.className = "result";
   box.innerHTML = "";
 
   const header = document.createElement("div");
