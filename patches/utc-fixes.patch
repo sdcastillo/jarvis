@@ -1,0 +1,31 @@
+UTC parsing fixes for jarvis.py
+
+- to_utc: accept a trailing 'Z'/'z' (datetime.fromisoformat rejects it on Python <= 3.10)
+- safe_utc: treat large numeric timestamps as epoch milliseconds; do not treat bool as a timestamp
+
+Line numbers are approximate; apply from the repo root with:
+    patch -p1 < patches/utc-fixes.patch
+
+--- a/jarvis.py
++++ b/jarvis.py
+@@ -240,5 +240,8 @@
+ def to_utc(value: str) -> str:
+-    dt = datetime.fromisoformat(value.strip())
++    text = value.strip()
++    if text.endswith(("Z", "z")):
++        text = text[:-1] + "+00:00"
++    dt = datetime.fromisoformat(text)
+     if dt.tzinfo is None:
+         dt = dt.replace(tzinfo=timezone.utc)
+     return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
+@@ -251,5 +254,8 @@
+     try:
+-        if isinstance(value, (int, float)):
+-            return datetime.fromtimestamp(value, timezone.utc).isoformat(timespec="seconds")
++        if isinstance(value, (int, float)) and not isinstance(value, bool):
++            ts = float(value)
++            if abs(ts) > 1e11:  # epoch milliseconds
++                ts /= 1000
++            return datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="seconds")
+         return to_utc(str(value))
+     except (ValueError, TypeError, OSError, OverflowError):
