@@ -467,6 +467,15 @@ async function refreshHealth() {
   }
 }
 
+function safeUrl(value) {
+  try {
+    const u = new URL(value, window.location.origin);
+    return (u.protocol === "http:" || u.protocol === "https:") ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function renderPit(data) {
   const box = $("pitResult");
   box.className = "result";
@@ -488,12 +497,13 @@ function renderPit(data) {
     const item = document.createElement("article");
     item.className = "article";
 
-    const title = document.createElement(article.url ? "a" : "div");
+    const href = safeUrl(article.url);
+    const title = document.createElement(href ? "a" : "div");
     title.className = "article-title";
     title.textContent = article.title || "(untitled article)";
 
-    if (article.url) {
-      title.href = article.url;
+    if (href) {
+      title.href = href;
       title.target = "_blank";
       title.rel = "noopener noreferrer";
     }
