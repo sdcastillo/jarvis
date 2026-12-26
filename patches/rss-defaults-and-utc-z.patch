@@ -1,0 +1,34 @@
+diff --git a/jarvis.py b/jarvis.py
+index dd0cb4b..9c8a1b3 100644
+--- a/jarvis.py
++++ b/jarvis.py
+@@ -4,7 +4,16 @@ def env_list(name: str) -> list[str]:
+     return [x.strip() for x in os.getenv(name, "").split(",") if x.strip()]
+ 
+ 
+-RSS_FEEDS = env_list("JARVIS_RSS_FEEDS")
++DEFAULT_RSS_FEEDS = [
++    "https://hnrss.org/frontpage",
++    "https://feeds.bbci.co.uk/news/rss.xml",
++    "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
++    "https://techcrunch.com/feed/",
++    "https://www.theverge.com/rss/index.xml",
++    "https://arstechnica.com/feed/",
++    "https://lwn.net/headlines/rss",
++]
++RSS_FEEDS = env_list("JARVIS_RSS_FEEDS") or DEFAULT_RSS_FEEDS
+ SCRAPEATLAS_TARGETS = env_list("JARVIS_SCRAPEATLAS_TARGETS")
+ 
+ 
+@@ -15,7 +24,10 @@ def now_utc() -> str:
+ 
+ 
+ def to_utc(value: str) -> str:
+-    dt = datetime.fromisoformat(value.strip())
++    text = value.strip()
++    if text.endswith(("Z", "z")):
++        text = text[:-1] + "+00:00"
++    dt = datetime.fromisoformat(text)
+     if dt.tzinfo is None:
+         dt = dt.replace(tzinfo=timezone.utc)
+     return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
